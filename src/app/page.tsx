@@ -1,3 +1,7 @@
+// Rendered for each request so the page can show current data; it must not be
+// prerendered at build time.
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-6 py-16">

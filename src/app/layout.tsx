@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Food Ordering",
   description:
-    "Order food online from our restaurant, then collect and pay at pick-up.",
+    "Order food online from our restaurant, then collect and pay at Pickup.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

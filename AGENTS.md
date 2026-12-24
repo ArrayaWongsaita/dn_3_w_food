@@ -14,11 +14,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Application
 
-A single Next.js 16 app at the repository root: pnpm, TypeScript, App Router, Tailwind and ESLint, with routes in `src/app`.
-
-- `pnpm dev` — dev server on http://localhost:3001
-- `pnpm lint` / `pnpm typecheck` — checks
-- `pnpm build` — production build
+A single Next.js 16 app at the repository root: pnpm, TypeScript, App Router, Tailwind and ESLint, with routes in `src/app`. The dev server runs on port 3001. Scripts are listed in `README.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
