@@ -1,0 +1,117 @@
+/* PROTOTYPE, throwaway. Three independent axes: data-palette, data-type, data-shape. */
+.pt {
+  --muted: color-mix(in srgb, var(--ink) 82%, white);
+  --alert: #a3262a;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--body), sans-serif;
+  line-height: 1.7;
+  min-height: 100vh;
+  padding-bottom: 14rem;
+}
+.pt[data-palette="A"] { --p1: #cfe8d0; --p2: #f9d5dc; --p3: #fbe7b2; --ink: #2f5d46; --page: #f7fbf5; }
+.pt[data-palette="B"] { --p1: #ffd9c2; --p2: #e3d9f5; --p3: #f8cfda; --ink: #5b3f7a; --page: #fffaf7; }
+.pt[data-palette="C"] { --p1: #d3e8f7; --p2: #fff1b8; --p3: #d5f0e6; --ink: #27507a; --page: #f8fcfe; }
+.pt[data-type="A"] { --body: var(--f-sarabun); --head: var(--f-mitr); --hw: 500; }
+.pt[data-type="B"] { --body: var(--f-noto); --head: var(--f-mali); --hw: 700; }
+.pt[data-type="C"] { --body: var(--f-plex); --head: var(--f-k2d); --hw: 700; }
+
+.pt h1, .pt h2, .pt h3 { font-family: var(--head), sans-serif; font-weight: var(--hw); line-height: 1.5; }
+.pt h1 { font-size: 2rem; }
+.pt h2 { font-size: 1.375rem; }
+.pt h3 { font-size: 1.0625rem; }
+.pt :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.pt .muted { color: var(--muted); }
+.pt .price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pt .frame { max-width: 27rem; margin: 0 auto; }
+.pt .samples { padding: 2rem 1.25rem; }
+@media (min-width: 64rem) {
+  .pt .frame { max-width: 66rem; display: grid; grid-template-columns: 27rem 1fr; gap: 2rem; align-items: start; }
+  .pt .samples { padding-top: 1.5rem; }
+}
+
+/* Header: the edge is each shape's signature. */
+.pt .hero { background: var(--p1); padding: 1.75rem 1.25rem 1.5rem; }
+.pt .edge { height: 24px; }
+/* A: flat layers, like khanom chan */
+.pt[data-shape="A"] .edge { height: 30px; background: linear-gradient(var(--p2) 0 10px, var(--p3) 10px 20px, var(--p2) 20px 30px); }
+/* B: melting scoops */
+.pt[data-shape="B"] .edge { background: radial-gradient(circle at 18px 0, var(--p1) 17.5px, transparent 18px) 0 0 / 36px 24px repeat-x; }
+/* C: a shallow wave */
+.pt[data-shape="C"] .edge { background: var(--p1); -webkit-mask: var(--wave) 0 0 / 80px 24px repeat-x; mask: var(--wave) 0 0 / 80px 24px repeat-x;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'%3E%3Cpath d='M0 0H80V12C60 12 60 23 40 23S20 12 0 12Z'/%3E%3C/svg%3E"); }
+
+.pt .tabs { display: flex; gap: .5rem; overflow-x: auto; padding: 1rem 1.25rem .5rem; position: sticky; top: 0; background: var(--page); z-index: 5; }
+.pt .tab { min-height: 44px; padding: 0 1rem; white-space: nowrap; display: inline-flex; align-items: center; }
+.pt .cat { padding: 1.25rem 1.25rem .25rem; scroll-margin-top: 4.5rem; }
+.pt .items { display: flex; flex-direction: column; margin-top: .5rem; }
+.pt .item { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: center; }
+.pt .item .photo { width: 88px; height: 88px; object-fit: cover; }
+.pt .item .side { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.pt .soldout { display: inline-block; font-size: .875rem; font-weight: 700; border: 1.5px dashed var(--ink); padding: .125rem .625rem; border-radius: 6px; background: white; }
+
+.pt button.btn { min-height: 44px; padding: 0 1.125rem; font-family: var(--head); font-weight: 500; cursor: pointer; line-height: 1.5; }
+.pt .step { display: inline-flex; align-items: center; min-height: 44px; }
+.pt .step button { width: 44px; height: 44px; font-size: 1.375rem; cursor: pointer; line-height: 1; }
+.pt .step span { min-width: 1.75rem; text-align: center; font-weight: 700; }
+.pt input, .pt textarea { width: 100%; background: white; border: 1.5px solid var(--ink); padding: .625rem .875rem; color: var(--ink); font: inherit; }
+.pt input::placeholder { color: var(--muted); opacity: 1; }
+.pt .box { padding: 1rem 1.125rem; background: white; }
+.pt .chip { display: inline-flex; padding: .125rem .75rem; font-weight: 700; font-size: .9375rem; }
+
+/* Shape A: borderless pastel blocks, solid pill buttons */
+.pt[data-shape="A"] .tab { border-radius: 99px; background: var(--p1); }
+.pt[data-shape="A"] .tab[aria-current="true"] { background: var(--ink); color: white; }
+.pt[data-shape="A"] .items { gap: .625rem; }
+.pt[data-shape="A"] .item { border-radius: 20px; padding: 1rem 1rem 1rem 1.25rem; }
+.pt[data-shape="A"] .cat:nth-of-type(3n+1) .item { background: var(--p3); }
+.pt[data-shape="A"] .cat:nth-of-type(3n+2) .item { background: var(--p2); }
+.pt[data-shape="A"] .cat:nth-of-type(3n) .item { background: var(--p1); }
+.pt[data-shape="A"] .photo { border-radius: 14px; }
+.pt[data-shape="A"] .btn { border-radius: 99px; background: var(--ink); color: white; }
+.pt[data-shape="A"] .btn.second { background: white; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pt[data-shape="A"] .step { border-radius: 99px; background: white; }
+.pt[data-shape="A"] input { border-radius: 14px; }
+.pt[data-shape="A"] .box { border-radius: 20px; background: var(--p1); }
+.pt[data-shape="A"] .chip { border-radius: 99px; background: white; }
+
+/* Shape B: outlined, with a thick lower edge that presses down */
+.pt[data-shape="B"] .tab { border: 2px solid var(--ink); border-radius: 14px; background: white; }
+.pt[data-shape="B"] .tab[aria-current="true"] { background: var(--p2); box-shadow: inset 0 -5px 0 var(--ink); }
+.pt[data-shape="B"] .items { gap: .875rem; }
+.pt[data-shape="B"] .item { background: white; border: 2px solid var(--ink); border-radius: 18px; padding: .875rem 1rem; }
+.pt[data-shape="B"] .item.off { background: transparent; border-style: dashed; }
+.pt[data-shape="B"] .photo { border-radius: 50%; }
+.pt[data-shape="B"] .btn { border: 2px solid var(--ink); border-bottom-width: 5px; border-radius: 14px; background: var(--p3); }
+.pt[data-shape="B"] .btn:active { border-bottom-width: 2px; transform: translateY(3px); }
+.pt[data-shape="B"] .btn.second { background: white; }
+.pt[data-shape="B"] .step { border: 2px solid var(--ink); border-radius: 14px; background: var(--p2); }
+.pt[data-shape="B"] input { border-width: 2px; border-radius: 12px; }
+.pt[data-shape="B"] .box { border: 2px solid var(--ink); border-radius: 18px; }
+.pt[data-shape="B"] .chip { border: 2px solid var(--ink); border-radius: 10px; background: var(--p1); }
+
+/* Shape C: one open sheet with ruled rows, squared solid buttons */
+.pt[data-shape="C"] .tabs { gap: 1.25rem; }
+.pt[data-shape="C"] .tab { padding: 0 .125rem; border-bottom: 4px solid transparent; }
+.pt[data-shape="C"] .tab[aria-current="true"] { border-color: var(--ink); font-weight: 700; }
+.pt[data-shape="C"] .cat h2 { background: var(--p2); padding: .25rem .75rem; border-radius: 6px; }
+.pt[data-shape="C"] .item { padding: .875rem .25rem; border-bottom: 1.5px solid var(--p1); }
+.pt[data-shape="C"] .item:last-child { border-bottom: 0; }
+.pt[data-shape="C"] .photo { border-radius: 6px; }
+.pt[data-shape="C"] .btn { border-radius: 8px; background: var(--ink); color: white; }
+.pt[data-shape="C"] .btn.second { background: var(--p1); color: var(--ink); }
+.pt[data-shape="C"] .step { border-radius: 8px; background: var(--p3); }
+.pt[data-shape="C"] input { border-radius: 8px; }
+.pt[data-shape="C"] .box { border-radius: 8px; background: var(--p3); }
+.pt[data-shape="C"] .chip { border-radius: 6px; background: white; }
+
+.pt .btn:disabled { opacity: 1; background: transparent; color: var(--muted); border: 1.5px dashed var(--muted); box-shadow: none; cursor: not-allowed; }
+.pt .late { color: var(--alert); font-weight: 700; }
+
+.pt .cartbar { position: fixed; bottom: 7.25rem; left: 50%; transform: translateX(-50%); width: min(25rem, calc(100vw - 2rem)); z-index: 10; }
+.pt .cartbar .btn { width: 100%; min-height: 54px; display: flex; justify-content: space-between; align-items: center; }
+
+/* Not part of the design */
+.pt-switch { position: fixed; bottom: .5rem; left: 50%; transform: translateX(-50%); z-index: 50; background: #111; color: #fff; border-radius: 14px; padding: .5rem .75rem; width: min(25rem, calc(100vw - 1rem)); font: 14px/1.5 system-ui, sans-serif; box-shadow: 0 6px 24px #0006; }
+.pt-switch .arrow { width: 44px; height: 40px; font-size: 20px; display: grid; place-items: center; }
+.pt-switch select { background: #333; color: #fff; border-radius: 6px; padding: .375rem; width: 100%; }
