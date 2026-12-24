@@ -1,3 +1,5 @@
+# pnpm 12 keeps build-script policy here. Neither dependency needs its install
+# script for this app, so they are skipped.
 allowBuilds:
   sharp: false
   unrs-resolver: false

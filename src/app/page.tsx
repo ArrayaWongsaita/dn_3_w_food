@@ -1,5 +1,4 @@
-// Rendered for each request so the page can show current data; it must not be
-// prerendered at build time.
+// Server-rendered on each request: never prerendered at build time.
 export const dynamic = "force-dynamic";
 
 export default function Home() {
