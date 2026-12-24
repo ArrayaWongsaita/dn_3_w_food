@@ -5,7 +5,7 @@ restaurant at Pickup. `GLOSSARY.md` holds the domain terms.
 
 ## Requirements
 
-- Node.js 20.19 or newer
+- Node.js 20.19+, 22.12+, or 24+
 - pnpm
 - Docker with Docker Compose, for PostgreSQL
 

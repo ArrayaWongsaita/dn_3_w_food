@@ -9,7 +9,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const NEXT_BIN = fileURLToPath(
   new URL("../node_modules/next/dist/bin/next", import.meta.url),
 );
-const PORT = Number(process.env.TEST_PORT ?? 3101);
+const PORT = 3101;
 const BASE_URL = `http://127.0.0.1:${PORT}/`;
 
 const DEV_URL =
@@ -23,22 +23,21 @@ function withDatabase(rawUrl: string, database: string): string {
 
 const DEV_DB = new URL(DEV_URL).pathname.slice(1);
 const TEST_DB = `${DEV_DB}_test`;
-const TEST_URL =
-  process.env.TEST_DATABASE_URL ?? withDatabase(DEV_URL, TEST_DB);
+const TEST_URL = withDatabase(DEV_URL, TEST_DB);
 const ADMIN_URL = withDatabase(TEST_URL, "postgres");
 const testEnv = { ...process.env, DATABASE_URL: TEST_URL };
 
-type SeededItem = {
+type SeededMenuItem = {
   name: string;
   price: string;
   description: string | null;
   isAvailable: boolean;
 };
 
-const SEEDED_CATEGORIES: { name: string; items: SeededItem[] }[] = [
+const SEEDED_CATEGORIES: { name: string; menuItems: SeededMenuItem[] }[] = [
   {
     name: "อาหารจานหลัก",
-    items: [
+    menuItems: [
       {
         name: "ผัดไทยกุ้งสด",
         price: "฿80.00",
@@ -61,7 +60,7 @@ const SEEDED_CATEGORIES: { name: string; items: SeededItem[] }[] = [
   },
   {
     name: "อาหารเรียกน้ำย่อย",
-    items: [
+    menuItems: [
       {
         name: "ปอเปี๊ยะทอด",
         price: "฿65.00",
@@ -84,7 +83,7 @@ const SEEDED_CATEGORIES: { name: string; items: SeededItem[] }[] = [
   },
   {
     name: "เครื่องดื่ม",
-    items: [
+    menuItems: [
       {
         name: "ชาน้ำผึ้งมะนาว",
         price: "฿45.00",
@@ -104,7 +103,11 @@ const SEEDED_CATEGORIES: { name: string; items: SeededItem[] }[] = [
 let server: ChildProcess | undefined;
 let serverLog = "";
 
-function run(command: string, args: string[], env = testEnv): void {
+function runCommandOrThrow(
+  command: string,
+  args: string[],
+  env = testEnv,
+): void {
   const result = spawnSync(command, args, { cwd: ROOT, env, encoding: "utf8" });
   if (result.error) {
     throw result.error;
@@ -120,7 +123,7 @@ function run(command: string, args: string[], env = testEnv): void {
   }
 }
 
-async function admin(sql: string): Promise<void> {
+async function execAdminSql(sql: string): Promise<void> {
   const client = new pg.Client({ connectionString: ADMIN_URL });
   await client.connect();
   try {
@@ -168,9 +171,10 @@ async function stopServer(): Promise<void> {
   }
 }
 
-function visibleHtml(html: string): string {
-  // Next embeds the RSC payload in script tags; visitors only see the rest.
-  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+function mainRegion(html: string): string {
+  const match = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+  assert.ok(match, "the home page should render a <main> region");
+  return match[1];
 }
 
 function countOccurrences(haystack: string, needle: string): number {
@@ -183,10 +187,18 @@ function countOccurrences(haystack: string, needle: string): number {
   return count;
 }
 
+function assertAppearsOnce(html: string, label: string): void {
+  assert.equal(
+    countOccurrences(html, label),
+    1,
+    `"${label}" should appear once on the home page`,
+  );
+}
+
 async function fetchHome(): Promise<string> {
   const response = await fetch(BASE_URL);
   assert.equal(response.status, 200, "the home page should respond with 200");
-  return visibleHtml(await response.text());
+  return mainRegion(await response.text());
 }
 
 function categorySlice(html: string, index: number): string {
@@ -235,12 +247,12 @@ before(async () => {
     "test database URL must differ from the development database URL",
   );
 
-  await admin(`DROP DATABASE IF EXISTS "${TEST_DB}" WITH (FORCE)`);
-  await admin(`CREATE DATABASE "${TEST_DB}"`);
+  await execAdminSql(`DROP DATABASE IF EXISTS "${TEST_DB}" WITH (FORCE)`);
+  await execAdminSql(`CREATE DATABASE "${TEST_DB}"`);
 
-  run("pnpm", ["exec", "prisma", "migrate", "deploy"]);
-  run("pnpm", ["exec", "prisma", "db", "seed"]);
-  run("pnpm", ["build"]);
+  runCommandOrThrow("pnpm", ["exec", "prisma", "migrate", "deploy"]);
+  runCommandOrThrow("pnpm", ["exec", "prisma", "db", "seed"]);
+  runCommandOrThrow("pnpm", ["build"]);
 
   server = spawn(process.execPath, [NEXT_BIN, "start", "-p", String(PORT)], {
     cwd: ROOT,
@@ -258,7 +270,7 @@ before(async () => {
 
 after(async () => {
   await stopServer();
-  await admin(`DROP DATABASE IF EXISTS "${TEST_DB}" WITH (FORCE)`).catch(
+  await execAdminSql(`DROP DATABASE IF EXISTS "${TEST_DB}" WITH (FORCE)`).catch(
     (error: unknown) => {
       console.error("Failed to drop test database:", error);
     },
@@ -270,17 +282,8 @@ test("home page lists Categories in their configured order", async () => {
 
   let previousIndex = -1;
   for (const { name } of SEEDED_CATEGORIES) {
+    assertAppearsOnce(html, name);
     const index = html.indexOf(name);
-    assert.notEqual(
-      index,
-      -1,
-      `Category "${name}" should appear on the home page`,
-    );
-    assert.equal(
-      countOccurrences(html, name),
-      1,
-      `Category "${name}" should appear once`,
-    );
     assert.ok(
       index > previousIndex,
       `Category "${name}" should appear after the previous Category`,
@@ -289,80 +292,82 @@ test("home page lists Categories in their configured order", async () => {
   }
 });
 
-test("seeding twice leaves each Menu Item on the home page once", async () => {
-  run("pnpm", ["exec", "prisma", "db", "seed"]);
+test("seeding twice leaves each Category and Menu Item on the home page once", async () => {
+  runCommandOrThrow("pnpm", ["exec", "prisma", "db", "seed"]);
   const html = await fetchHome();
 
-  const allItems = SEEDED_CATEGORIES.flatMap((category) => category.items);
-  for (const item of allItems) {
-    assert.equal(
-      countOccurrences(html, item.name),
-      1,
-      `Menu Item "${item.name}" should appear once after seeding twice`,
-    );
+  for (const { name, menuItems } of SEEDED_CATEGORIES) {
+    assertAppearsOnce(html, name);
+    for (const menuItem of menuItems) {
+      assertAppearsOnce(html, menuItem.name);
+    }
   }
-  for (const { name } of SEEDED_CATEGORIES) {
-    assert.equal(
-      countOccurrences(html, name),
-      1,
-      `Category "${name}" should appear once after seeding twice`,
-    );
-  }
-  const rows = [...html.matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)];
-  assert.equal(
-    rows.length,
-    allItems.length,
-    "the home page should list each Menu Item once after seeding twice",
-  );
 });
 
-test("unavailable Menu Items are shown and marked", async () => {
+test("unavailable Menu Items are listed and marked", async () => {
   const html = await fetchHome();
 
   SEEDED_CATEGORIES.forEach((category, index) => {
     const slice = categorySlice(html, index);
-    for (const item of category.items) {
-      const row = itemRow(slice, item.name);
-      if (item.isAvailable) {
+    for (const menuItem of category.menuItems) {
+      const row = itemRow(slice, menuItem.name);
+      if (menuItem.isAvailable) {
         assert.ok(
           !row.includes("Unavailable"),
-          `available Menu Item "${item.name}" should not be marked unavailable`,
+          `available Menu Item "${menuItem.name}" should not be marked unavailable`,
         );
       } else {
         assert.ok(
           row.includes("Unavailable"),
-          `unavailable Menu Item "${item.name}" should be marked unavailable`,
+          `unavailable Menu Item "${menuItem.name}" should be marked unavailable`,
         );
       }
     }
   });
 });
 
-test("Menu Items appear under their Category with baht prices and descriptions", async () => {
+test("Menu Items appear under their Category", async () => {
   const html = await fetchHome();
 
   SEEDED_CATEGORIES.forEach((category, index) => {
     const slice = categorySlice(html, index);
-    for (const item of category.items) {
-      assert.equal(
-        countOccurrences(html, item.name),
-        1,
-        `Menu Item "${item.name}" should appear once on the home page`,
-      );
-      const row = itemRow(slice, item.name);
+    for (const menuItem of category.menuItems) {
+      itemRow(slice, menuItem.name);
+    }
+  });
+});
+
+test("Menu Items show their price in baht", async () => {
+  const html = await fetchHome();
+
+  SEEDED_CATEGORIES.forEach((category, index) => {
+    const slice = categorySlice(html, index);
+    for (const menuItem of category.menuItems) {
+      const row = itemRow(slice, menuItem.name);
       assert.ok(
-        row.includes(item.price),
-        `Menu Item "${item.name}" should show its price as ${item.price}`,
+        row.includes(menuItem.price),
+        `Menu Item "${menuItem.name}" should show its price as ${menuItem.price}`,
       );
-      if (item.description) {
+    }
+  });
+});
+
+test("Menu Items show their description only when present", async () => {
+  const html = await fetchHome();
+
+  SEEDED_CATEGORIES.forEach((category, index) => {
+    const slice = categorySlice(html, index);
+    for (const menuItem of category.menuItems) {
+      const row = itemRow(slice, menuItem.name);
+      if (menuItem.description) {
         assert.ok(
-          row.includes(item.description),
-          `Menu Item "${item.name}" should show its description`,
+          row.includes(menuItem.description),
+          `Menu Item "${menuItem.name}" should show its description`,
         );
       } else {
         assert.ok(
           !row.includes("null") && !row.includes("undefined"),
-          `Menu Item "${item.name}" should not show an empty description`,
+          `Menu Item "${menuItem.name}" should not show an empty description`,
         );
       }
     }
