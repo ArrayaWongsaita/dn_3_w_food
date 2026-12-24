@@ -1,0 +1,8 @@
+# pnpm 12 keeps build-script policy here. Prisma's generate/migrate/seed work
+# without these install scripts, and esbuild uses its platform package.
+allowBuilds:
+  '@prisma/engines': false
+  esbuild: false
+  prisma: false
+  sharp: false
+  unrs-resolver: false
